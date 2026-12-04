@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-04
+
 ### Changed
 - `openprovider_domain`: `ns_group` is now computed: if you do not set it, the domain keeps its nameserver group, and removing it from the configuration changes nothing. Set `ns_group = ""` to remove the group. Before, a removal was never sent and failed the apply
 - `openprovider_domain`: an update shows `status` and `expiration_date` as known after apply, because OpenProvider can change them during the update
@@ -214,7 +216,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Automatic token refresh and authentication handling
 - Support for Terraform >= 1.3
 
-[Unreleased]: https://github.com/charpand/terraform-provider-openprovider/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/charpand/terraform-provider-openprovider/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/charpand/terraform-provider-openprovider/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/charpand/terraform-provider-openprovider/compare/v1.3.1...v1.4.0
 [1.3.1]: https://github.com/charpand/terraform-provider-openprovider/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/charpand/terraform-provider-openprovider/compare/v1.2.0...v1.3.0
