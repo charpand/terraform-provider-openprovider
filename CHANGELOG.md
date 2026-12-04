@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- `openprovider_domain`: `ns_group` is now computed: if you do not set it, the domain keeps its nameserver group, and removing it from the configuration changes nothing. Set `ns_group = ""` to remove the group. Before, a removal was never sent and failed the apply
+- `openprovider_domain`: an update shows `status` and `expiration_date` as known after apply, because OpenProvider can change them during the update
+- `openprovider_customer`: `locale` is now computed: if you do not set it, the customer keeps its locale
+- `openprovider_customer`: removing `comments` from the configuration now removes the comments at OpenProvider
+- `domains.UpdateDomainRequest.NSGroup`, `customers.UpdateCustomerRequest.Locale` and `.Comments`, and `contacts.Request.CompanyName`, `.Comments` and `.VAT` are now `*string`, so an empty string can be sent
+
+### Fixed
+- `openprovider_domain`: an update that adds or removes `nameservers` no longer fails with "Provider produced inconsistent result after apply", and an address that OpenProvider fills in for a nameserver no longer shows as a change
+- `openprovider_domain`: an import without `ns_group` in the configuration, and `ns_group = ""`, no longer fail the apply
+- `openprovider_domain`: a change of `dnssec_keys` while a transfer is in progress no longer fails the apply
+- `openprovider_domain`: a registration with `dnssec_keys` and without `is_dnssec_enabled` no longer sends `is_dnssec_enabled = false`
+- `openprovider_domain`: an update from a state that holds no value for a computed attribute, as with `-refresh=false` on a state from an older version, no longer fails the apply
+- `openprovider_nsgroup`: a change of `name` no longer fails the apply on `id`
+- `openprovider_customer` and `openprovider_contact`: an empty string in the configuration no longer fails the apply
+
 ## [1.4.0] - 2026-11-18
 
 ### Added

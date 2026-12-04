@@ -115,7 +115,8 @@ func (r *DomainResource) Read(ctx context.Context, req resource.ReadRequest, res
 	// Map ns_group from response
 	if domain.NSGroup != "" {
 		state.NSGroup = types.StringValue(domain.NSGroup)
-	} else {
+	} else if state.NSGroup.IsUnknown() || state.NSGroup.ValueString() != "" {
+		// A configured empty string stays, as it states what the domain has.
 		state.NSGroup = types.StringNull()
 	}
 

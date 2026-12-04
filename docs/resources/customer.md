@@ -176,7 +176,7 @@ resource "openprovider_domain" "example" {
 - `address` (Block, Optional) The customer's address. (see [below for nested schema](#nestedblock--address))
 - `comments` (String) Custom notes about this customer.
 - `company_name` (String) The company name (optional).
-- `locale` (String) The customer's language/locale (e.g., en_US).
+- `locale` (String) The customer's language/locale (e.g., en_US). If you do not set it, the provider keeps the locale that the customer has.
 - `name` (Block, Optional) The customer's name. (see [below for nested schema](#nestedblock--name))
 - `phone` (Block, Optional) The customer's phone number. (see [below for nested schema](#nestedblock--phone))
 

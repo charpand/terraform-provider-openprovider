@@ -12,7 +12,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
@@ -47,7 +46,7 @@ func (r *NSGroupResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				MarkdownDescription: "The nameserver group identifier.",
 				Computed:            true,
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					nsGroupIDFollowsName{},
 				},
 			},
 			"name": schema.StringAttribute{
@@ -83,6 +82,30 @@ func (r *NSGroupResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Default:             booldefault.StaticBool(false),
 			},
 		},
+	}
+}
+
+// nsGroupIDFollowsName plans the `id` from the prior state only while the name
+// is unchanged: the id of a group is its name.
+type nsGroupIDFollowsName struct{}
+
+func (m nsGroupIDFollowsName) Description(ctx context.Context) string {
+	return m.MarkdownDescription(ctx)
+}
+
+func (m nsGroupIDFollowsName) MarkdownDescription(_ context.Context) string {
+	return "Keeps the prior value unless `name` changes."
+}
+
+func (m nsGroupIDFollowsName) PlanModifyString(ctx context.Context, req planmodifier.StringRequest, resp *planmodifier.StringResponse) {
+	if req.State.Raw.IsNull() || !req.PlanValue.IsUnknown() {
+		return
+	}
+	var planned, held types.String
+	resp.Diagnostics.Append(req.Plan.GetAttribute(ctx, path.Root("name"), &planned)...)
+	resp.Diagnostics.Append(req.State.GetAttribute(ctx, path.Root("name"), &held)...)
+	if !resp.Diagnostics.HasError() && planned.Equal(held) {
+		resp.PlanValue = req.StateValue
 	}
 }
 

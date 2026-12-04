@@ -12,6 +12,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
@@ -65,8 +66,12 @@ func (r *CustomerResource) Schema(_ context.Context, _ resource.SchemaRequest, r
 				Required:            true,
 			},
 			"locale": schema.StringAttribute{
-				MarkdownDescription: "The customer's language/locale (e.g., en_US).",
+				MarkdownDescription: "The customer's language/locale (e.g., en_US). If you do not set it, the provider keeps the locale that the customer has.",
 				Optional:            true,
+				Computed:            true,
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseNonNullStateForUnknown(),
+				},
 			},
 			"comments": schema.StringAttribute{
 				MarkdownDescription: "Custom notes about this customer.",
@@ -208,7 +213,7 @@ func (r *CustomerResource) Create(ctx context.Context, req resource.CreateReques
 	if !plan.CompanyName.IsNull() {
 		createReq.CompanyName = plan.CompanyName.ValueString()
 	}
-	if !plan.Locale.IsNull() {
+	if !plan.Locale.IsNull() && !plan.Locale.IsUnknown() {
 		createReq.Locale = plan.Locale.ValueString()
 	}
 	if !plan.Comments.IsNull() {
@@ -251,6 +256,20 @@ func (r *CustomerResource) Create(ctx context.Context, req resource.CreateReques
 	plan.Handle = types.StringValue(handle)
 	plan.ID = types.StringValue(handle)
 
+	// A locale left out of the configuration is the one the API chose. A failed
+	// read does not fail the create: the next refresh fills the value.
+	if plan.Locale.IsUnknown() {
+		plan.Locale = types.StringNull()
+		if created, err := customers.Get(r.client, handle); err != nil {
+			resp.Diagnostics.AddWarning(
+				"Error Reading Customer After Create",
+				fmt.Sprintf("Could not read customer %s back after its creation: %s", handle, err.Error()),
+			)
+		} else if created != nil && created.Locale != "" {
+			plan.Locale = types.StringValue(created.Locale)
+		}
+	}
+
 	// Save state
 	diags = resp.State.Set(ctx, plan)
 	resp.Diagnostics.Append(diags...)
@@ -284,7 +303,9 @@ func (r *CustomerResource) Read(ctx context.Context, req resource.ReadRequest, r
 	}
 
 	// Map to state
-	state = *mapCustomerToModel(customer)
+	mapped := mapCustomerToModel(customer)
+	keepEmptyStrings(&state, mapped)
+	state = *mapped
 
 	diags = resp.State.Set(ctx, &state)
 	resp.Diagnostics.Append(diags...)
@@ -318,11 +339,14 @@ func (r *CustomerResource) Update(ctx context.Context, req resource.UpdateReques
 	if !plan.CompanyName.Equal(state.CompanyName) {
 		updateReq.CompanyName = plan.CompanyName.ValueString()
 	}
-	if !plan.Locale.Equal(state.Locale) {
-		updateReq.Locale = plan.Locale.ValueString()
+	if !plan.Locale.IsUnknown() && !plan.Locale.Equal(state.Locale) {
+		locale := plan.Locale.ValueString()
+		updateReq.Locale = &locale
 	}
+	// An empty string removes the comments.
 	if !plan.Comments.Equal(state.Comments) {
-		updateReq.Comments = plan.Comments.ValueString()
+		comments := plan.Comments.ValueString()
+		updateReq.Comments = &comments
 	}
 
 	// Update phone if changed
@@ -400,11 +424,13 @@ func (r *CustomerResource) Update(ctx context.Context, req resource.UpdateReques
 		return
 	}
 
-	// Call Read to refresh the state
+	// Call Read to refresh the state. It starts from the plan, so that a
+	// configured empty string stays one.
+	planned := tfsdk.State{Schema: req.Plan.Schema, Raw: req.Plan.Raw}
 	var readReq resource.ReadRequest
-	readReq.State = resp.State
+	readReq.State = planned
 	var readResp resource.ReadResponse
-	readResp.State = resp.State
+	readResp.State = planned
 	r.Read(ctx, readReq, &readResp)
 	resp.State = readResp.State
 	resp.Diagnostics.Append(readResp.Diagnostics...)

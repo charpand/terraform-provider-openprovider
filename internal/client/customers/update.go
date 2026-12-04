@@ -14,8 +14,8 @@ type UpdateCustomerRequest struct {
 	Phone       *Phone   `json:"phone,omitempty"`
 	Address     *Address `json:"address,omitempty"`
 	Name        *Name    `json:"name,omitempty"`
-	Locale      string   `json:"locale,omitempty"`
-	Comments    string   `json:"comments,omitempty"`
+	Locale      *string  `json:"locale,omitempty"`
+	Comments    *string  `json:"comments,omitempty"`
 }
 
 // UpdateCustomerResponse represents a response for updating a customer.
