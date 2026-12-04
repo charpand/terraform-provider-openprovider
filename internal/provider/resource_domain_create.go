@@ -281,7 +281,7 @@ func (r *DomainResource) Create(ctx context.Context, req resource.CreateRequest,
 		}
 
 		// Set DNSSEC enabled if specified
-		if !plan.IsDnssecEnabled.IsNull() {
+		if !plan.IsDnssecEnabled.IsNull() && !plan.IsDnssecEnabled.IsUnknown() {
 			enabled := plan.IsDnssecEnabled.ValueBool()
 			createReq.IsDnssecEnabled = &enabled
 		}

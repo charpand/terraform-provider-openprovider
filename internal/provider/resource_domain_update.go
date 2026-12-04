@@ -109,16 +109,11 @@ func (r *DomainResource) Update(ctx context.Context, req resource.UpdateRequest,
 		}
 	}
 
-	hasNSGroup := !plan.NSGroup.IsNull() && plan.NSGroup.ValueString() != ""
-
-	// Update ns_group if changed
-	if !plan.NSGroup.Equal(state.NSGroup) {
-		if hasNSGroup {
-			updateReq.NSGroup = plan.NSGroup.ValueString()
-		} else {
-			// Explicitly clear ns_group if it's being removed
-			updateReq.NSGroup = ""
-		}
+	// Update ns_group if changed. An empty string removes the group; a group
+	// left out of the configuration is not managed (see `nsGroupPlan`).
+	if !plan.NSGroup.IsUnknown() && !plan.NSGroup.IsNull() && !plan.NSGroup.Equal(state.NSGroup) {
+		group := plan.NSGroup.ValueString()
+		updateReq.NSGroup = &group
 	}
 
 	// Update DNSSEC keys if changed. An empty list removes the keys.
@@ -202,10 +197,30 @@ func lockChanges(plan, state DomainModel) bool {
 // plan value falls back to the prior state's value -- null, if that's what
 // it holds -- which is a known value the framework accepts.
 func (r *DomainResource) refreshAfterUpdate(ctx context.Context, plan, state DomainModel, resp *resource.UpdateResponse) {
+	// `Read` keeps some values from the state it starts from: an unmanaged list
+	// of nameservers stays null, an empty `ns_group` stays empty, and while a
+	// transfer is in flight the DNSSEC values stay as they are. After an
+	// update, those come from the plan.
+	seed := state
+	seed.Nameservers = plan.Nameservers
+	if !plan.NSGroup.IsUnknown() {
+		seed.NSGroup = plan.NSGroup
+	}
+	if !plan.DnssecKeys.IsUnknown() {
+		seed.DnssecKeys = plan.DnssecKeys
+	}
+	if !plan.IsDnssecEnabled.IsUnknown() {
+		seed.IsDnssecEnabled = plan.IsDnssecEnabled
+	}
+	seeded := resp.State
+	resp.Diagnostics.Append(seeded.Set(ctx, &seed)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
 	var readReq resource.ReadRequest
-	readReq.State = resp.State
+	readReq.State = seeded
 	var readResp resource.ReadResponse
-	readResp.State = resp.State
+	readResp.State = seeded
 	r.Read(ctx, readReq, &readResp)
 	resp.Diagnostics.Append(readResp.Diagnostics...)
 	if resp.Diagnostics.HasError() {

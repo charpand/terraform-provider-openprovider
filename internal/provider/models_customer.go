@@ -127,3 +127,27 @@ func mapCustomerToModel(customer *customers.Customer) *CustomerModel {
 
 	return model
 }
+
+// keepEmptyStrings keeps an empty string of the prior model where the API gives
+// no value. The API does not tell an empty value from an absent one, and a
+// configured empty string that reads back as null never matches.
+func keepEmptyStrings(prior, mapped *CustomerModel) {
+	keep := func(before types.String, after *types.String) {
+		if after.IsNull() && !before.IsNull() && !before.IsUnknown() && before.ValueString() == "" {
+			*after = before
+		}
+	}
+	keep(prior.CompanyName, &mapped.CompanyName)
+	keep(prior.Locale, &mapped.Locale)
+	keep(prior.Comments, &mapped.Comments)
+	if prior.Address != nil && mapped.Address != nil {
+		keep(prior.Address.Number, &mapped.Address.Number)
+		keep(prior.Address.Suffix, &mapped.Address.Suffix)
+		keep(prior.Address.State, &mapped.Address.State)
+		keep(prior.Address.Zipcode, &mapped.Address.Zipcode)
+	}
+	if prior.Name != nil && mapped.Name != nil {
+		keep(prior.Name.Initials, &mapped.Name.Initials)
+		keep(prior.Name.Prefix, &mapped.Name.Prefix)
+	}
+}

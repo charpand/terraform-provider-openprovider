@@ -123,7 +123,7 @@ func (m dnssecEnabledFollowsKeys) MarkdownDescription(_ context.Context) string 
 }
 
 func (m dnssecEnabledFollowsKeys) PlanModifyBool(ctx context.Context, req planmodifier.BoolRequest, resp *planmodifier.BoolResponse) {
-	if req.State.Raw.IsNull() || !req.ConfigValue.IsNull() || !req.PlanValue.IsUnknown() {
+	if req.State.Raw.IsNull() || req.StateValue.IsNull() || !req.ConfigValue.IsNull() || !req.PlanValue.IsUnknown() {
 		return
 	}
 	var configKeys, stateKeys types.List
@@ -136,6 +136,33 @@ func (m dnssecEnabledFollowsKeys) PlanModifyBool(ctx context.Context, req planmo
 	// state holds, and the plan's own value can still be unknown here, because
 	// attribute modifiers run in no fixed order.
 	if configKeys.IsNull() || configKeys.Equal(stateKeys) {
+		resp.PlanValue = req.StateValue
+	}
+}
+
+// nsGroupPlan plans an `ns_group` that the configuration leaves out from the
+// prior state, so the domain keeps its group. A configuration that sets
+// `nameservers` replaces a group, so then the API decides the value.
+type nsGroupPlan struct{}
+
+func (m nsGroupPlan) Description(ctx context.Context) string {
+	return m.MarkdownDescription(ctx)
+}
+
+func (m nsGroupPlan) MarkdownDescription(_ context.Context) string {
+	return "Keeps the prior value unless `nameservers` replaces the group."
+}
+
+func (m nsGroupPlan) PlanModifyString(ctx context.Context, req planmodifier.StringRequest, resp *planmodifier.StringResponse) {
+	if req.State.Raw.IsNull() || !req.ConfigValue.IsNull() || !req.PlanValue.IsUnknown() {
+		return
+	}
+	var configServers types.List
+	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("nameservers"), &configServers)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	if configServers.IsNull() || req.StateValue.ValueString() == "" {
 		resp.PlanValue = req.StateValue
 	}
 }

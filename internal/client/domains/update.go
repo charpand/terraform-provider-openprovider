@@ -19,7 +19,7 @@ type UpdateDomainRequest struct {
 	Autorenew     string       `json:"autorenew,omitempty"`
 	IsLocked      *bool        `json:"is_locked,omitempty"`
 	Nameservers   []Nameserver `json:"name_servers,omitempty"`
-	NSGroup       string       `json:"ns_group,omitempty"`
+	NSGroup       *string      `json:"ns_group,omitempty"`
 	// DnssecKeys is a pointer, so that a request can send an empty list: nil
 	// sends no keys, and a pointer to an empty slice sends `[]`, which
 	// removes the keys of the domain.

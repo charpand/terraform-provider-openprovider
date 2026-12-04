@@ -64,10 +64,10 @@ type Request struct {
 	Password         string   `json:"password,omitempty"`
 	Email            string   `json:"email,omitempty"`
 	Role             string   `json:"role,omitempty"`
-	CompanyName      string   `json:"company_name,omitempty"`
+	CompanyName      *string  `json:"company_name,omitempty"`
 	Locale           string   `json:"locale,omitempty"`
-	Comments         string   `json:"comments,omitempty"`
-	VAT              string   `json:"vat,omitempty"`
+	Comments         *string  `json:"comments,omitempty"`
+	VAT              *string  `json:"vat,omitempty"`
 	IsActive         *bool    `json:"is_active,omitempty"`
 	APIAccessEnabled *bool    `json:"api_access_enabled,omitempty"`
 	Name             *Name    `json:"name,omitempty"`

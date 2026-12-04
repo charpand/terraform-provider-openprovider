@@ -210,6 +210,15 @@ func known(s types.String) string {
 	return s.ValueString()
 }
 
+// knownPointer returns the value of s when the plan sets it, also an empty one.
+func knownPointer(s types.String) *string {
+	if s.IsNull() || s.IsUnknown() {
+		return nil
+	}
+	v := s.ValueString()
+	return &v
+}
+
 func knownBool(b types.Bool) *bool {
 	if b.IsNull() || b.IsUnknown() {
 		return nil
@@ -242,10 +251,10 @@ func contactRequest(plan *ContactResourceModel) *contacts.Request {
 	req := &contacts.Request{
 		Email:            known(plan.Email),
 		Role:             known(plan.Role),
-		CompanyName:      known(plan.CompanyName),
+		CompanyName:      knownPointer(plan.CompanyName),
 		Locale:           known(plan.Locale),
-		Comments:         known(plan.Comments),
-		VAT:              known(plan.VAT),
+		Comments:         knownPointer(plan.Comments),
+		VAT:              knownPointer(plan.VAT),
 		IsActive:         knownBool(plan.IsActive),
 		APIAccessEnabled: knownBool(plan.APIAccessEnabled),
 	}

@@ -51,13 +51,31 @@ func mapNameserversToState(ctx context.Context, servers []domains.Nameserver, pr
 	sorted := append([]domains.Nameserver(nil), servers...)
 	sort.SliceStable(sorted, func(i, j int) bool { return sorted[i].SeqNr < sorted[j].SeqNr })
 
+	var before []NameserverModel
+	diags.Append(prior.ElementsAs(ctx, &before, false)...)
+	held := make(map[string]NameserverModel, len(before))
+	for _, m := range before {
+		held[m.Name.ValueString()] = m
+	}
+
 	models := make([]NameserverModel, 0, len(sorted))
 	for _, server := range sorted {
-		models = append(models, NameserverModel{
+		model := NameserverModel{
 			Name: types.StringValue(server.Name),
 			IP:   stringOrNull(server.IP),
 			IP6:  stringOrNull(server.IP6),
-		})
+		}
+		// The API can fill in an address that the configuration leaves out.
+		// `ip` and `ip6` are not computed, so such an address stays null.
+		if m, ok := held[server.Name]; ok {
+			if m.IP.IsNull() {
+				model.IP = m.IP
+			}
+			if m.IP6.IsNull() {
+				model.IP6 = m.IP6
+			}
+		}
+		models = append(models, model)
 	}
 	list, listDiags := types.ListValueFrom(ctx, types.ObjectType{AttrTypes: nameserverAttrTypes}, models)
 	diags.Append(listDiags...)
