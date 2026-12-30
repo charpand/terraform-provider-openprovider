@@ -34,8 +34,8 @@ data "openprovider_domain" "example" {
 - `billing_handle` (String) The billing contact handle for the domain.
 - `id` (String) The domain identifier (domain name).
 - `owner_handle` (String) The owner contact handle for the domain.
-- `period` (Number) Registration period in years.
-- `status` (String) The current status of the domain.
+- `period` (Number) Always null: OpenProvider does not give the registration period of a domain that it holds.
+- `status` (String) The status of the domain as OpenProvider gives it, for example `ACT` (active) or `REQ` (transfer requested).
 - `tech_handle` (String) The tech contact handle for the domain.
 
 

@@ -36,6 +36,21 @@ type DomainModel struct {
 	ExpirationDate        types.String `tfsdk:"expiration_date"`
 }
 
+// DomainDataSourceModel is the state of the domain data source. It is apart
+// from DomainModel because a struct must hold a field for every attribute of
+// the schema it is decoded against, and no other field.
+type DomainDataSourceModel struct {
+	ID            types.String `tfsdk:"id"`
+	Domain        types.String `tfsdk:"domain"`
+	Status        types.String `tfsdk:"status"`
+	Autorenew     types.Bool   `tfsdk:"autorenew"`
+	OwnerHandle   types.String `tfsdk:"owner_handle"`
+	AdminHandle   types.String `tfsdk:"admin_handle"`
+	TechHandle    types.String `tfsdk:"tech_handle"`
+	BillingHandle types.String `tfsdk:"billing_handle"`
+	Period        types.Int64  `tfsdk:"period"`
+}
+
 // NameserverModel represents a nameserver of a domain in Terraform state.
 type NameserverModel struct {
 	Name types.String `tfsdk:"name"`

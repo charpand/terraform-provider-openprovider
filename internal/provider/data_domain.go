@@ -46,7 +46,7 @@ func (d *DomainDataSource) Schema(_ context.Context, _ datasource.SchemaRequest,
 				Required:            true,
 			},
 			"status": schema.StringAttribute{
-				MarkdownDescription: "The current status of the domain.",
+				MarkdownDescription: "The status of the domain as OpenProvider gives it, for example `ACT` (active) or `REQ` (transfer requested).",
 				Computed:            true,
 			},
 			"autorenew": schema.BoolAttribute{
@@ -70,7 +70,7 @@ func (d *DomainDataSource) Schema(_ context.Context, _ datasource.SchemaRequest,
 				Computed:            true,
 			},
 			"period": schema.Int64Attribute{
-				MarkdownDescription: "Registration period in years.",
+				MarkdownDescription: "Always null: OpenProvider does not give the registration period of a domain that it holds.",
 				Computed:            true,
 			},
 		},
@@ -84,7 +84,7 @@ func (d *DomainDataSource) Configure(_ context.Context, req datasource.Configure
 
 // Read retrieves the domain information.
 func (d *DomainDataSource) Read(ctx context.Context, req datasource.ReadRequest, resp *datasource.ReadResponse) {
-	var config DomainModel
+	var config DomainDataSourceModel
 	diags := req.Config.Get(ctx, &config)
 	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {
@@ -112,7 +112,7 @@ func (d *DomainDataSource) Read(ctx context.Context, req datasource.ReadRequest,
 	}
 
 	// Map to state
-	var state DomainModel
+	var state DomainDataSourceModel
 	state.ID = types.StringValue(domainName)
 	state.Domain = types.StringValue(domainName)
 	state.Status = types.StringValue(domain.Status)
