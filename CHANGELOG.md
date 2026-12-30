@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - `data.openprovider_domain`: a read no longer fails with "Value Conversion Error"
 
+### Changed
+- `data.openprovider_domain`: the description of `period` says that it is always null, because the API does not give it
+
 ## [1.4.1] - 2026-12-04
 
 ### Changed

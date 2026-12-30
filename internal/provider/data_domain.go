@@ -46,7 +46,7 @@ func (d *DomainDataSource) Schema(_ context.Context, _ datasource.SchemaRequest,
 				Required:            true,
 			},
 			"status": schema.StringAttribute{
-				MarkdownDescription: "The current status of the domain.",
+				MarkdownDescription: "The status of the domain as OpenProvider gives it, for example `ACT` (active) or `REQ` (transfer requested).",
 				Computed:            true,
 			},
 			"autorenew": schema.BoolAttribute{
@@ -70,7 +70,7 @@ func (d *DomainDataSource) Schema(_ context.Context, _ datasource.SchemaRequest,
 				Computed:            true,
 			},
 			"period": schema.Int64Attribute{
-				MarkdownDescription: "Registration period in years.",
+				MarkdownDescription: "Always null: OpenProvider does not give the registration period of a domain that it holds.",
 				Computed:            true,
 			},
 		},
