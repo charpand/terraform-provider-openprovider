@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- `data.openprovider_domain`: a read no longer fails with "Value Conversion Error"
+
 ## [1.4.1] - 2026-12-04
 
 ### Changed

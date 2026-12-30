@@ -84,7 +84,7 @@ func (d *DomainDataSource) Configure(_ context.Context, req datasource.Configure
 
 // Read retrieves the domain information.
 func (d *DomainDataSource) Read(ctx context.Context, req datasource.ReadRequest, resp *datasource.ReadResponse) {
-	var config DomainModel
+	var config DomainDataSourceModel
 	diags := req.Config.Get(ctx, &config)
 	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {
@@ -112,7 +112,7 @@ func (d *DomainDataSource) Read(ctx context.Context, req datasource.ReadRequest,
 	}
 
 	// Map to state
-	var state DomainModel
+	var state DomainDataSourceModel
 	state.ID = types.StringValue(domainName)
 	state.Domain = types.StringValue(domainName)
 	state.Status = types.StringValue(domain.Status)
